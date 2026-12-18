@@ -181,8 +181,9 @@ function PropertiesPage() {
             {location && location !== "Anywhere" ? `Showing results in ${location}` : "Showing results across Ghana"}
           </span>
           <span className="opacity-60">
-            All Malanga 1 services — land and property sales, rentals, construction and materials
-            supply — are available in every region we serve.
+            All Malanga 1 integrated services — property management, construction management,
+            engineering, architectural, land and house sales/rent, land demarcation, property
+            documentation and materials supply — are available in every region we serve.
           </span>
           <Link to="/services" className="font-semibold text-clay underline-offset-4 hover:underline">
             View services

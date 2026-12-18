@@ -1,12 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Reveal } from "@/components/Reveal";
-import {
-  Building2,
-  Home,
-  Truck,
-  CheckCircle2,
-  ArrowUpRight,
-} from "lucide-react";
+import { Truck, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { INTEGRATED_SERVICES } from "@/data/services";
 import * as seo from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
@@ -16,12 +11,13 @@ export const Route = createFileRoute("/services")({
       {
         name: "description",
         content:
-          "Construction & Development, Real Estate Services, and Construction Materials Supply across Ghana.",
+          "Property Management, Construction Management, Engineering, Architectural, Land Sales/Rent, Land Demarcations, House Sales/Rent and Property Documentation Services across Ghana.",
       },
       { property: "og:title", content: "Our Services — Malanga 1 Company Limited" },
       {
         property: "og:description",
-        content: "Construction, real estate, and building materials supply across Ghana.",
+        content:
+          "Integrated property management, construction, engineering, architectural and real estate services across Ghana.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: seo.canonical("/services") },
@@ -38,15 +34,11 @@ export const Route = createFileRoute("/services")({
           "@type": "ItemList",
           name: "Services — Malanga 1 Company Limited",
           itemListElement: [
-            "General Construction",
-            "Building Designs",
-            "Project Management",
-            "Consultancy Services",
-            "Buying and Selling of Plots",
-            "Buying and Selling of Houses",
-            "Rental of Homes",
+            ...INTEGRATED_SERVICES.map((service) => service.title),
             "Sea Sand Supply",
             "Aggregate Supply",
+            "Gravel Supply",
+            "Quarry Dust Supply",
           ].map((name, i) => ({
             "@type": "ListItem",
             position: i + 1,
@@ -69,48 +61,18 @@ export const Route = createFileRoute("/services")({
 });
 
 interface ServiceCategory {
-  icon: typeof Building2;
+  icon: typeof Truck;
   title: string;
   items: string[];
   cta?: string;
   ctaLink?: "/properties" | "/contact";
 }
 
-const categories: ServiceCategory[] = [
-  {
-    icon: Building2,
-    title: "Construction & Development",
-    items: [
-      "General Construction",
-      "Building Designs",
-      "Project Management",
-      "Consultancy Services",
-      "Moulding of Pillars",
-      "Demarcation of Plots",
-    ],
-    cta: "Discuss a project",
-    ctaLink: "/contact",
-  },
-  {
-    icon: Home,
-    title: "Real Estate Services",
-    items: [
-      "Buying and Selling of Plots",
-      "Buying and Selling of Houses",
-      "Rental of Homes",
-    ],
-    cta: "Browse properties",
-    ctaLink: "/properties",
-  },
+const materialCategories: ServiceCategory[] = [
   {
     icon: Truck,
     title: "Construction Materials Supply",
-    items: [
-      "Sea Sand",
-      "Aggregate",
-      "Gravel",
-      "Quarry Dust",
-    ],
+    items: ["Sea Sand", "Aggregate", "Gravel", "Quarry Dust"],
     cta: "Get a quote",
     ctaLink: "/contact",
   },
@@ -132,17 +94,49 @@ function ServicesPage() {
             Our Services
           </span>
           <h1 className="mb-6 font-display text-4xl leading-[1] font-bold sm:text-5xl md:text-7xl md:leading-[0.95]">
-            Construction, Real Estate <span className="text-clay">& More</span>
+            Integrated Property <span className="text-clay">Services</span>
           </h1>
           <p className="max-w-xl text-base leading-relaxed opacity-70 sm:text-lg">
-            From building and development to property sales and material supply — 
-            Malanga 1 delivers end-to-end solutions across Ghana, from Accra to Tamale and beyond.
+            From property management and construction to engineering, architecture, real estate
+            transactions and documentation — Malanga 1 delivers end-to-end solutions across Ghana,
+            from Accra to Tamale and beyond.
           </p>
         </Reveal>
 
+        <Reveal className="mb-10 text-center md:mb-14">
+          <h2 className="mb-4 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            Integrated <span className="text-clay">Services</span>
+          </h2>
+          <p className="mx-auto max-w-lg text-sm opacity-60 sm:text-base">
+            One trusted partner for every stage of your property journey.
+          </p>
+        </Reveal>
+
+        <div className="mb-24 grid gap-6 sm:grid-cols-2 md:mb-32 lg:grid-cols-4">
+          {INTEGRATED_SERVICES.map((service, i) => (
+            <Reveal key={service.title} delay={i * 0.06}>
+              <div className="glass-panel group flex h-full flex-col rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-clay/5 sm:p-8">
+                <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-clay font-bold text-primary-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </div>
+                <h3 className="mb-3 text-xl font-bold">{service.title}</h3>
+                <p className="text-sm leading-relaxed opacity-70">{service.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="mb-10 text-center md:mb-14">
+          <h2 className="mb-4 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            Materials <span className="text-clay">Supply</span>
+          </h2>
+          <p className="mx-auto max-w-lg text-sm opacity-60 sm:text-base">
+            Quality building materials delivered to your site anywhere in Ghana.
+          </p>
+        </Reveal>
 
         <div className="mb-24 grid gap-6 md:mb-32 lg:grid-cols-3">
-          {categories.map((cat, i) => (
+          {materialCategories.map((cat, i) => (
             <Reveal key={cat.title} delay={i * 0.1}>
               <div className="glass-panel group flex h-full flex-col rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-clay/5 sm:p-8">
                 <div className="mb-6 grid size-12 place-items-center rounded-2xl bg-clay text-primary-foreground">

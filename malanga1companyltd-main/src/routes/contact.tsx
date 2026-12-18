@@ -210,7 +210,15 @@ function ContactPage() {
                       <option>Commercial property</option>
                       <option>Industrial property</option>
                       <option>Mixed-use property</option>
-                      <option>Property development</option>
+                      <option>Property Management Services</option>
+                      <option>Construction Management</option>
+                      <option>Engineering Services</option>
+                      <option>Architectural Services</option>
+                      <option>Land Sales/Rent</option>
+                      <option>Land Demarcations</option>
+                      <option>House Sales/Rent</option>
+                      <option>Property Documentation Service</option>
+                      <option>Construction Materials Supply</option>
                       <option>Something else</option>
                     </select>
                   </div>

@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Search } from "lucide-react";
 import { fetchProperties, type Property } from "@/data/properties";
 import { fetchTestimonials, fetchStats, type Testimonial, type Stat } from "@/data/site-content";
+import { INTEGRATED_SERVICES } from "@/data/services";
 import { PropertyCard } from "@/components/PropertyCard";
 import { Reveal } from "@/components/Reveal";
 import { StatsBand } from "@/components/StatsBand";
@@ -52,28 +53,10 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const services = [
-  {
-    num: "01",
-    title: "Land Sales",
-    text: "Verified plots in rapidly developing areas with full documentation.",
-  },
-  {
-    num: "02",
-    title: "Property Development",
-    text: "Modern architectural designs tailored to the tropical Northern climate.",
-  },
-  {
-    num: "03",
-    title: "House Rentals",
-    text: "Curated listings of family homes and executive apartments for lease.",
-  },
-  {
-    num: "04",
-    title: "Real Estate Sales",
-    text: "Direct sales of newly built residential and commercial properties.",
-  },
-];
+const services = INTEGRATED_SERVICES.map((service, i) => ({
+  num: String(i + 1).padStart(2, "0"),
+  ...service,
+}));
 
 function Index() {
   const { properties, testimonials, stats } = Route.useLoaderData() as {
@@ -267,8 +250,8 @@ function Index() {
               Integrated Services
             </h2>
             <p className="mx-auto max-w-lg opacity-60">
-              From land acquisition to architectural mastery, we handle every stage of your
-              property journey.
+              One trusted partner for property management, construction, engineering, architecture
+              and every stage of your real estate journey.
             </p>
           </Reveal>
 

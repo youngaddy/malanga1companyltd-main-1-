@@ -14,7 +14,7 @@ export const PHONE_TAMALE_TEL = "+233202602410";
 export const EMAIL = "Mallanga1ltd@gmail.com";
 
 export const MAIN_OFFICE = {
-  label: "Head Office (Accra)",
+  label: "Headquarters (Accra)",
   lines: ["Accra, North Legon", "Ghana"],
   phone: PHONE_DISPLAY,
   phoneTel: PHONE_TEL,

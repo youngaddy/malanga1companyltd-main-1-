@@ -27,8 +27,9 @@ export function Footer() {
               />
             </div>
             <p className="max-w-md text-lg leading-relaxed opacity-60">
-              Based in Accra with branches in Tamale, Malanga 1 Company Limited delivers
-              transparent, professional real estate solutions across Ghana.
+              Based in Ghana with headquarters in Accra, North Legon and branches in Tamale,
+              Malanga 1 Company Limited delivers transparent, professional real estate solutions
+              nationwide.
             </p>
           </div>
           <div>
