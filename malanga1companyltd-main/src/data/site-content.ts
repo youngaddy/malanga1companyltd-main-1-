@@ -101,7 +101,7 @@ export async function fetchStats(): Promise<Stat[]> {
   try {
     const snapshot = await getDocs(collection(db, "stats"));
     if (snapshot.empty) return defaultStats;
-    return snapshot.docs
+    const sorted = snapshot.docs
       .map((d) => ({
         order: Number(d.data().order ?? 0),
         stat: {
@@ -113,6 +113,14 @@ export async function fetchStats(): Promise<Stat[]> {
       }))
       .sort((a, b) => a.order - b.order)
       .map((entry) => entry.stat);
+    // Never render the same stat twice, even if duplicate docs exist in Firestore.
+    const seen = new Set<string>();
+    return sorted.filter((stat) => {
+      const key = stat.label.trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   } catch (error) {
     console.warn("Could not load stats from Firestore, using local data:", error);
     return defaultStats;
