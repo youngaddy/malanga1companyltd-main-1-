@@ -35,7 +35,7 @@ export function Testimonials({
             Client Voices
           </span>
           <h2 className="font-display text-3xl font-bold sm:text-4xl md:text-5xl">
-            Trusted across the <span className="text-clay">Northern Region</span>
+            Trusted by clients <span className="text-clay">Across Ghana</span>
           </h2>
         </Reveal>
 

@@ -2,23 +2,30 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Reveal } from "@/components/Reveal";
 import { MapPin, Phone, Mail, Clock, CheckCircle2, MessageCircle } from "lucide-react";
-import { PHONE_DISPLAY, PHONE_TEL, EMAIL, ADDRESS, whatsappUrl } from "@/lib/contact";
+import {
+  PHONE_DISPLAY,
+  PHONE_TEL,
+  PHONE_TAMALE_DISPLAY,
+  PHONE_TAMALE_TEL,
+  EMAIL,
+  whatsappUrl,
+} from "@/lib/contact";
 import { submitContactMessage } from "@/lib/messages";
 import { canonical, DEFAULT_OG_IMAGE, organizationJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Malanga 1 in Tamale | Land, Houses & Rentals" },
+      { title: "Contact Malanga 1 | Real Estate Across Ghana" },
       {
         name: "description",
         content:
-          "Reach Malanga 1 Company Limited at Naa Luro Estates (Choggu Yapalsi), Kumbungu Main Road, Tamale — enquiries on land, houses for sale and rentals.",
+          "Reach Malanga 1 Company Limited in Accra (North Legon) or Tamale. Enquiries on land, houses, rentals and property services across Ghana.",
       },
-      { property: "og:title", content: "Contact Malanga 1 in Tamale | Land, Houses & Rentals" },
+      { property: "og:title", content: "Contact Malanga 1 | Real Estate Across Ghana" },
       {
         property: "og:description",
-        content: "Reach our Tamale office for land, house sales and rental enquiries.",
+        content: "Reach our Accra or Tamale offices for land, house sales and rental enquiries across Ghana.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonical("/contact") },
@@ -33,7 +40,7 @@ export const Route = createFileRoute("/contact")({
         children: JSON.stringify({
           ...organizationJsonLd,
           "@type": ["RealEstateAgent", "LocalBusiness"],
-          openingHours: "Mo-Sa 08:00-18:00",
+          openingHours: "Mo-Su 08:00-18:00",
         }),
       },
       {
@@ -52,13 +59,23 @@ export const Route = createFileRoute("/contact")({
 
 const info = [
   {
-    icon: MapPin,
-    title: "Office",
-    lines: ADDRESS,
+    icon: Phone,
+    title: "Phone Numbers",
+    lines: [`Accra: ${PHONE_DISPLAY}`, `Tamale: ${PHONE_TAMALE_DISPLAY}`],
+    hrefs: [`tel:${PHONE_TEL}`, `tel:${PHONE_TAMALE_TEL}`],
   },
-  { icon: Phone, title: "Phone", lines: [PHONE_DISPLAY, PHONE_TEL] },
-  { icon: Mail, title: "Email", lines: [EMAIL] },
-  { icon: Clock, title: "Hours", lines: ["Mon – Sun: 8:00 AM – 6:00 PM", "Open 7 Days a Week"] },
+  { icon: Mail, title: "Email", lines: [EMAIL], hrefs: [`mailto:${EMAIL}`] },
+  {
+    icon: MapPin,
+    title: "Offices",
+    lines: [
+      "Accra (Main): North Legon",
+      "Tamale: Naa Luro Estates, Kumbungu Main Road",
+      "Tamale: Jisonaayili New Market",
+    ],
+    hrefs: [],
+  },
+  { icon: Clock, title: "Hours", lines: ["Mon - Sun: 8:00 AM - 6:00 PM", "Open 7 Days a Week"], hrefs: [] },
 ];
 
 function ContactPage() {
@@ -75,8 +92,7 @@ function ContactPage() {
             Contact <span className="text-clay">Us</span>
           </h1>
           <p className="max-w-xl text-lg leading-relaxed opacity-70">
-            Whether you're buying land, looking for a home, or need a rental — our Tamale team is
-            ready to help.
+            Whether you're buying land, looking for a home, or need property services — our team is ready to help across Ghana.
           </p>
         </Reveal>
 
@@ -100,11 +116,22 @@ function ContactPage() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="mb-1 font-bold">{item.title}</h3>
-                  {item.lines.map((l) => (
-                    <p key={l} className="text-sm opacity-60">
-                      {l}
-                    </p>
-                  ))}
+                  {item.lines.map((l, idx) => {
+                    const href = item.hrefs?.[idx];
+                    return href ? (
+                      <a
+                        key={l}
+                        href={href}
+                        className="block text-sm opacity-60 transition-opacity hover:opacity-100"
+                      >
+                        {l}
+                      </a>
+                    ) : (
+                      <p key={l} className="text-sm opacity-60">
+                        {l}
+                      </p>
+                    );
+                  })}
                 </div>
               </Reveal>
             ))}
@@ -179,6 +206,10 @@ function ContactPage() {
                       <option>Buying a plot of land</option>
                       <option>Buying a house</option>
                       <option>Renting a house</option>
+                      <option>Residential property</option>
+                      <option>Commercial property</option>
+                      <option>Industrial property</option>
+                      <option>Mixed-use property</option>
                       <option>Property development</option>
                       <option>Something else</option>
                     </select>
@@ -212,13 +243,12 @@ function ContactPage() {
           <div className="glass-strong overflow-hidden rounded-[2.5rem] shadow-xl">
             <div className="grid gap-0 lg:grid-cols-3">
               <div className="bg-clay p-8 text-primary-foreground md:p-10 lg:col-span-1">
-                <h2 className="mb-4 font-display text-2xl font-bold md:text-3xl">Visit Our Office</h2>
+                <h2 className="mb-4 font-display text-2xl font-bold md:text-3xl">Visit Our Offices</h2>
                 <p className="mb-6 text-sm leading-relaxed opacity-90">
-                  Find us at Naa Luro Estates along the Kumbungu Main Road in Tamale. We welcome
-                  walk-in enquiries during business hours.
+                  Visit our head office in Accra (North Legon) or our Tamale branches at Naa Luro Estates (Choggu Yapalsi) and Jisonaayili New Market. We welcome walk-in enquiries during business hours.
                 </p>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=Naa+Luro+Estates,+Choggu+Yapalsi,+Kumbungu+Main+Road,+Tamale,+Ghana"
+                  href="https://www.google.com/maps/search/?api=1&query=North+Legon,+Accra,+Ghana"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-2xl bg-primary-foreground px-5 py-2.5 text-sm font-bold text-clay transition-transform hover:scale-[1.02]"
@@ -228,8 +258,8 @@ function ContactPage() {
               </div>
               <div className="lg:col-span-2">
                 <iframe
-                  title="Naa Luro Estates, Tamale location map"
-                  src="https://www.google.com/maps?q=Naa+Luro+Estates,+Choggu+Yapalsi,+Kumbungu+Main+Road,+Tamale,+Ghana&output=embed"
+                  title="Malanga 1 office locations in Ghana"
+                  src="https://www.google.com/maps?q=North+Legon,+Accra,+Ghana&output=embed"
                   className="h-80 w-full border-0 lg:h-full min-h-[360px]"
                   allowFullScreen
                   loading="lazy"
@@ -243,3 +273,5 @@ function ContactPage() {
     </main>
   );
 }
+
+

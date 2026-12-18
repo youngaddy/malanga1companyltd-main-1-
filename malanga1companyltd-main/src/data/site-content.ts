@@ -39,9 +39,9 @@ export const defaultTestimonials: Testimonial[] = [
   {
     id: "3",
     name: "Kwame Boateng",
-    role: "Investor, Accra",
+    role: "Investor, Greater Accra",
     quote:
-      "As an investor based in Accra, I needed a partner I could trust in the North. Malanga 1 handled titling, site inspections and reporting with total transparency.",
+      "As an investor based in Accra, I needed a partner I could trust on the ground. Malanga 1 handled titling, site inspections and reporting with total transparency.",
     rating: 4,
     initials: "KB",
   },
@@ -50,7 +50,7 @@ export const defaultTestimonials: Testimonial[] = [
     name: "Yakubu Sulley",
     role: "Tenant, Kalpohin",
     quote:
-      "The rental we secured through Malanga 1 was exactly as advertised — clean, modern and priced fairly. Best property experience we've had in Tamale.",
+      "The rental we secured through Malanga 1 was exactly as advertised — clean, modern and priced fairly. Best property experience we've had.",
     rating: 5,
     initials: "YS",
   },
@@ -131,3 +131,4 @@ export async function submitTestimonial(input: {
     createdAt: serverTimestamp(),
   });
 }
+

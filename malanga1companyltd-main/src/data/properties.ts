@@ -1,4 +1,11 @@
-﻿export type PropertyType = "plot" | "house" | "rental";
+export type PropertyType =
+  | "plot"
+  | "house"
+  | "rental"
+  | "residential"
+  | "industrial"
+  | "commercial"
+  | "mixed-use";
 
 import heroVilla from "@/assets/hero-villa.jpg";
 import plotLamashegu from "@/assets/plot-lamashegu.jpg";
@@ -62,7 +69,7 @@ export const defaultProperties: Property[] = [
     id: "1",
     title: "The Savanna Villa",
     description: "Executive 5 Bedroom Villa",
-    price: "GHâ‚µ 1,850,000",
+    price: "GH₵ 1,850,000",
     location: "Airport Ridge",
     tag: "Featured",
     tagFeatured: true,
@@ -90,7 +97,7 @@ export const defaultProperties: Property[] = [
     id: "2",
     title: "Lamashegu Prime Plot",
     description: "100 x 100 Residential Land",
-    price: "GHâ‚µ 45,000",
+    price: "GH₵ 45,000",
     location: "Tamale South",
     tag: "For Sale",
     tagFeatured: false,
@@ -117,7 +124,7 @@ export const defaultProperties: Property[] = [
     id: "3",
     title: "The Garden Residency",
     description: "3 Bedroom Luxury Rental",
-    price: "GHâ‚µ 2,500/mo",
+    price: "GH₵ 2,500/mo",
     location: "Vittin Target",
     tag: "Featured",
     tagFeatured: true,
@@ -144,7 +151,7 @@ export const defaultProperties: Property[] = [
     id: "4",
     title: "Kalpohin Hill View",
     description: "Multi-purpose Commercial Plot",
-    price: "GHâ‚µ 75,000",
+    price: "GH₵ 75,000",
     location: "Kalpohin",
     tag: "For Sale",
     tagFeatured: false,
@@ -169,7 +176,7 @@ export const defaultProperties: Property[] = [
     id: "5",
     title: "Sagnarigu Family Home",
     description: "4 Bedroom Detached House",
-    price: "GHâ‚µ 950,000",
+    price: "GH₵ 950,000",
     location: "Sagnarigu",
     tag: "For Sale",
     tagFeatured: false,
@@ -195,8 +202,8 @@ export const defaultProperties: Property[] = [
   {
     id: "6",
     title: "Gurugu Estate Plots",
-    description: "Serviced Plots â€” Gated Estate",
-    price: "GHâ‚µ 60,000",
+    description: "Serviced Plots — Gated Estate",
+    price: "GH₵ 60,000",
     location: "Gurugu",
     tag: "Land Sale",
     tagFeatured: false,
@@ -204,7 +211,7 @@ export const defaultProperties: Property[] = [
     image: galleryEstate,
     gallery: [galleryEstate, plotLamashegu, galleryConstruction],
     longDescription:
-      "Gated community plot scheme in Gurugu with planned utility lines, tree-lined streets, and designated park areas. Secure your parcel in Tamale's next luxury neighborhood.",
+      "Gated community plot scheme in Gurugu with planned utility lines, tree-lined streets, and designated park areas. Secure your parcel in one of Tamale's next luxury neighborhoods.",
     features: [
       "Master-Planned Layout",
       "Gated Community Concept",
@@ -264,7 +271,7 @@ export async function fetchProperties(): Promise<Property[]> {
       .sort((a, b) => a.order - b.order)
       .map((entry) => entry.property);
   } catch (error) {
-    console.warn("Firestore unavailable â€” using bundled property data:", error);
+    console.warn("Firestore unavailable — using bundled property data:", error);
     return defaultProperties;
   }
 }
@@ -286,3 +293,4 @@ export const properties: Property[] = defaultProperties;
 export function getProperty(id: string) {
   return properties.find((p) => p.id === id);
 }
+

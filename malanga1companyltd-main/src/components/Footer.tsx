@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { PHONE_DISPLAY, PHONE_TEL, EMAIL, ADDRESS, TIKTOK_URL, FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/contact";
+import {
+  PHONE_DISPLAY,
+  PHONE_TEL,
+  EMAIL,
+  MAIN_OFFICE,
+  TAMALE_OFFICES,
+  TIKTOK_URL,
+  FACEBOOK_URL,
+  INSTAGRAM_URL,
+} from "@/lib/contact";
 import logoAsset from "@/assets/logo_new.png";
 
 export function Footer() {
@@ -18,8 +27,8 @@ export function Footer() {
               />
             </div>
             <p className="max-w-md text-lg leading-relaxed opacity-60">
-              Based in Tamale, Northern Region, Malanga 1 Company Limited is committed to
-              transparent, professional, and modern real estate solutions.
+              Based in Accra with branches in Tamale, Malanga 1 Company Limited delivers
+              transparent, professional real estate solutions across Ghana.
             </p>
           </div>
           <div>
@@ -48,19 +57,38 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h5 className="mb-6 font-bold text-clay">Headquarters</h5>
-            <p className="mb-4 text-sm opacity-70">
-              {ADDRESS.map((line, i) => (
-                <span key={i}>
-                  {line}
-                  {i < ADDRESS.length - 1 && <br />}
-                </span>
+            <h5 className="mb-6 font-bold text-clay">Our Offices</h5>
+            <div className="space-y-4 text-sm opacity-70">
+              <div>
+                <p className="mb-1 font-semibold text-earth-foreground opacity-100">{MAIN_OFFICE.label}</p>
+                <p>
+                  {MAIN_OFFICE.lines.map((line, i) => (
+                    <span key={i}>
+                      {line}
+                      {i < MAIN_OFFICE.lines.length - 1 && <br />}
+                    </span>
+                  ))}
+                </p>
+                <a href={`tel:${PHONE_TEL}`} className="mt-1 block font-bold text-earth-foreground opacity-100 hover:text-clay">{PHONE_DISPLAY}</a>
+              </div>
+              {TAMALE_OFFICES.map((office) => (
+                <div key={office.label}>
+                  <p className="mb-1 font-semibold text-earth-foreground opacity-100">{office.label}</p>
+                  <p>
+                    {office.lines.map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        {i < office.lines.length - 1 && <br />}
+                      </span>
+                    ))}
+                  </p>
+                  {office.phone && office.phoneTel && (<a href={`tel:${office.phoneTel}`} className="mt-1 block font-bold text-earth-foreground opacity-100 hover:text-clay">{office.phone}</a>)}
+                </div>
               ))}
-            </p>
-            <p className="mb-2 font-bold">{PHONE_DISPLAY}</p>
+            </div>
             <a
               href={`mailto:${EMAIL}`}
-              className="text-sm opacity-70 transition-opacity hover:opacity-100"
+              className="mt-4 block text-sm opacity-70 transition-opacity hover:opacity-100"
             >
               {EMAIL}
             </a>
@@ -101,9 +129,10 @@ export function Footer() {
         </div>
         <div className="flex flex-col items-center justify-between gap-6 border-t border-earth-foreground/10 pt-12 text-xs font-medium tracking-widest uppercase opacity-40 md:flex-row">
           <p>&copy; {new Date().getFullYear()} Malanga 1 Company Limited.</p>
-          <p>Built with Integrity in the North</p>
+          <p>Built with Integrity Across Ghana</p>
         </div>
       </div>
     </footer>
   );
 }
+

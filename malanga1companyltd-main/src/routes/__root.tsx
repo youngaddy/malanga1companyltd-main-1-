@@ -79,23 +79,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Malanga 1 Company Limited | Real Estate in Tamale, Ghana" },
+      { title: "Malanga 1 Company Limited | Real Estate Across Ghana" },
       {
         name: "description",
         content:
-          "Malanga 1 Company Limited — premium land plots, houses for sale and rentals in Tamale, Northern Region, Ghana.",
+          "Malanga 1 Company Limited — premium land, houses and property services across Ghana. Head office in Accra, North Legon with branches in Tamale.",
       },
       { name: "author", content: "Malanga 1 Company Limited" },
-      { property: "og:title", content: "Malanga 1 Company Limited | Real Estate in Tamale, Ghana" },
+      { property: "og:title", content: "Malanga 1 Company Limited | Real Estate Across Ghana" },
       {
         property: "og:description",
         content:
-          "Malanga 1 Company Limited — premium land plots, houses for sale and rentals in Tamale, Northern Region, Ghana.",
+          "Malanga 1 Company Limited — premium land, houses and property services across Ghana.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Malanga 1 Company Limited | Real Estate in Tamale, Ghana" },
-      { name: "twitter:description", content: "Malanga 1 Company Limited — premium land plots, houses for sale and rentals in Tamale, Northern Region, Ghana." },
+      { name: "twitter:title", content: "Malanga 1 Company Limited | Real Estate Across Ghana" },
+      { name: "twitter:description", content: "Malanga 1 Company Limited — premium land, houses and property services across Ghana." },
       { property: "og:image", content: "/og-image.jpg" },
       { name: "twitter:image", content: "/og-image.jpg" },
     ],

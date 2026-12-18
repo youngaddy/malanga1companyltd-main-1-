@@ -70,16 +70,16 @@ export const Route = createFileRoute("/gallery")({
   },
   head: () => ({
     meta: [
-      { title: "Gallery | Estates, Homes & Land in Tamale — Malanga 1" },
+      { title: "Gallery | Estates, Homes & Land in Ghana — Malanga 1" },
       {
         name: "description",
         content:
-          "A visual tour of Malanga 1 developments — estates, homes, interiors and land projects in Tamale, Northern Region, Ghana.",
+          "A visual tour of Malanga 1 developments — estates, homes, interiors and land projects across Ghana.",
       },
-      { property: "og:title", content: "Gallery | Estates, Homes & Land in Tamale — Malanga 1" },
+      { property: "og:title", content: "Gallery | Estates, Homes & Land in Ghana — Malanga 1" },
       {
         property: "og:description",
-        content: "Estates, homes, interiors and land projects in Tamale, Ghana.",
+        content: "Estates, homes, interiors and land projects across Ghana.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: seo.canonical("/gallery") },
@@ -119,7 +119,7 @@ function GalleryPage() {
           </h1>
           <p className="max-w-xl text-lg leading-relaxed opacity-70">
             A visual tour of our developments — estates, homes, interiors and land projects across
-            Tamale and the Northern Region. Tap any photo to view it full-screen.
+            Ghana. Tap any photo to view it full-screen.
           </p>
         </Reveal>
 
@@ -163,3 +163,5 @@ function GalleryPage() {
     </main>
   );
 }
+
+

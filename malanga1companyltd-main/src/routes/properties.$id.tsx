@@ -27,7 +27,7 @@ export const Route = createFileRoute("/properties/$id")({
     }
     const p = loaderData.property;
     const title = `${p.title} — ${p.price} | Malanga 1`;
-    const desc = `${p.description} in ${p.location}, Tamale. ${p.longDescription.slice(0, 120)}`;
+    const desc = `${p.description} in ${p.location}, Ghana. ${p.longDescription.slice(0, 120)}`;
     const url = seo.canonical(`/properties/${params.id}`);
     return {
       meta: [
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/properties/$id")({
               priceCurrency: "GHS",
               availability: "https://schema.org/InStock",
               url,
-              areaServed: `${p.location}, Tamale, Ghana`,
+              areaServed: `${p.location}, Ghana`,
             },
           }),
         },
@@ -188,7 +188,7 @@ function PropertyDetail() {
           <Reveal delay={0.1} className="lg:col-span-2">
             <div className="glass-strong flex h-full flex-col rounded-[2rem] p-6 shadow-xl sm:rounded-[2.5rem] sm:p-8 md:p-10">
               <span className="mb-4 inline-flex w-fit items-center gap-1.5 text-xs font-semibold tracking-widest uppercase opacity-60">
-                <MapPin className="size-3.5 shrink-0" /> <span className="truncate">{property.location}, Tamale</span>
+                <MapPin className="size-3.5 shrink-0" /> <span className="truncate">{property.location}, Ghana</span>
               </span>
               <h1 className="mb-3 font-display text-3xl leading-[1.05] font-bold break-words sm:text-4xl md:text-5xl md:leading-[1]">
                 {property.title}

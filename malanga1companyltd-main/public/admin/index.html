@@ -592,7 +592,7 @@
               <div><label>Location</label><input name="location" required value="${esc(p.location || "")}" placeholder="Airport Ridge" /></div>
               <div><label>Type</label>
                 <select name="type">
-                  ${["plot", "house", "rental"].map((type) => `<option value="${type}" ${p.type === type ? "selected" : ""}>${type[0].toUpperCase() + type.slice(1)}</option>`).join("")}
+                  ${[["plot","Plot of Land"],["house","House"],["rental","Rental"],["residential","Residential"],["industrial","Industrial"],["commercial","Commercial"],["mixed-use","Mixed Use"]].map(([type,label]) => `<option value="${type}" ${p.type === type ? "selected" : ""}>${label}</option>`).join("")}
                 </select>
               </div>
             </div>

@@ -7,7 +7,7 @@ export function PropertyCard({ property, delay = 0 }: { property: Property; dela
       <div className="relative mb-6 aspect-[4/5] overflow-hidden rounded-[2rem] bg-muted">
         <img
           src={property.image}
-          alt={`${property.title} — ${property.description}, ${property.location}, Tamale`}
+          alt={`${property.title} — ${property.description}, ${property.location}, Ghana`}
           loading="lazy"
           width={800}
           height={1000}
@@ -34,3 +34,4 @@ export function PropertyCard({ property, delay = 0 }: { property: Property; dela
     </Reveal>
   );
 }
+

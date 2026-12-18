@@ -16,12 +16,12 @@ export const Route = createFileRoute("/services")({
       {
         name: "description",
         content:
-          "Construction & Development, Real Estate Services, and Construction Materials Supply in Tamale, Northern Region, Ghana.",
+          "Construction & Development, Real Estate Services, and Construction Materials Supply across Ghana.",
       },
       { property: "og:title", content: "Our Services — Malanga 1 Company Limited" },
       {
         property: "og:description",
-        content: "Construction, real estate, and building materials supply in Tamale, Ghana.",
+        content: "Construction, real estate, and building materials supply across Ghana.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: seo.canonical("/services") },
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/services")({
           ].map((name, i) => ({
             "@type": "ListItem",
             position: i + 1,
-            item: { "@type": "Service", name, areaServed: "Tamale, Ghana" },
+            item: { "@type": "Service", name, areaServed: "Ghana" },
           })),
         }),
       },
@@ -136,7 +136,7 @@ function ServicesPage() {
           </h1>
           <p className="max-w-xl text-base leading-relaxed opacity-70 sm:text-lg">
             From building and development to property sales and material supply — 
-            Malanga 1 delivers end-to-end solutions across Tamale and the Northern Region.
+            Malanga 1 delivers end-to-end solutions across Ghana, from Accra to Tamale and beyond.
           </p>
         </Reveal>
 
@@ -195,7 +195,7 @@ function ServicesPage() {
             <h3 className="mb-2 font-display text-2xl font-bold sm:text-3xl">
               Ready to start your property journey?
             </h3>
-            <p className="text-sm opacity-60 sm:text-base">Speak with our Tamale team today — consultation is free.</p>
+            <p className="text-sm opacity-60 sm:text-base">Speak with our team today - consultation is free.</p>
           </div>
           <Link
             to="/contact"

@@ -4,7 +4,7 @@ import { CountUp } from "@/components/CountUp";
 import { Phone, MessageCircle, Mail } from "lucide-react";
 import aboutTeam from "@/assets/team_new.jpg";
 import founderAsset from "@/assets/founder_new.jpg";
-import { PHONE_DISPLAY, PHONE_TEL, EMAIL, ADDRESS, whatsappUrl } from "@/lib/contact";
+import { PHONE_DISPLAY, PHONE_TEL, EMAIL, whatsappUrl } from "@/lib/contact";
 import { fetchStats, type Stat } from "@/data/site-content";
 import { canonical, DEFAULT_OG_IMAGE, organizationJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
@@ -15,16 +15,16 @@ export const Route = createFileRoute("/about")({
   },
   head: () => ({
     meta: [
-      { title: "About Malanga 1 | Trusted Real Estate Developer in Tamale" },
+      { title: "About Malanga 1 | Trusted Real Estate Developer in Ghana" },
       {
         name: "description",
         content:
-          "Malanga 1 Company Limited is a trusted real estate developer in Tamale, Northern Region, Ghana — built on transparency, integrity and verified land documentation.",
+          "Malanga 1 Company Limited is a trusted real estate developer in Ghana — built on transparency, integrity and verified land documentation across every region.",
       },
-      { property: "og:title", content: "About Malanga 1 | Trusted Real Estate Developer in Tamale" },
+      { property: "og:title", content: "About Malanga 1 | Trusted Real Estate Developer in Ghana" },
       {
         property: "og:description",
-        content: "A trusted real estate developer in Tamale, Northern Region, Ghana.",
+        content: "A trusted real estate developer serving clients across Ghana.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonical("/about") },
@@ -60,7 +60,7 @@ const values = [
   },
   {
     title: "Community",
-    text: "We are proudly rooted in Tamale, developing the Northern Region one estate at a time.",
+    text: "We are proudly Ghanaian, developing communities across Ghana one estate at a time.",
   },
 ];
 
@@ -78,10 +78,9 @@ function AboutPage() {
               About <span className="text-clay">Malanga 1</span>
             </h1>
             <p className="mb-6 max-w-xl text-base leading-relaxed opacity-70 sm:text-lg">
-              Malanga 1 Company Limited is a real estate development company headquartered in
-              Tamale, Northern Region, Ghana. We specialize in the sale of land and plots, houses
-              for sale, and house rentals — serving families, investors and businesses across the
-              North.
+              Malanga 1 Company Limited is a real estate development company with its head office in
+              Accra, North Legon and branches in Tamale. We specialize in the sale of land and plots, houses
+              for sale, and property services — serving families, investors and businesses across Ghana.
             </p>
             <p className="max-w-xl text-sm leading-relaxed opacity-70 sm:text-base">
               Founded on the belief that property ownership should be safe and simple, we've grown
@@ -93,15 +92,15 @@ function AboutPage() {
           <Reveal delay={0.15} className="relative">
             <img
               src={aboutTeam}
-              alt="The Malanga 1 team reviewing development plans in Tamale"
+              alt="The Malanga 1 team reviewing development plans"
               loading="lazy"
               width={1200}
               height={900}
               className="w-full rounded-[2rem] object-cover shadow-2xl sm:rounded-[2.5rem]"
             />
             <div className="glass-strong animate-float-slow absolute -bottom-6 left-2 rounded-[1.5rem] p-4 shadow-xl sm:-bottom-8 sm:left-4 sm:rounded-[2rem] sm:p-6 md:-left-10">
-              <p className="font-display text-xl font-bold text-clay sm:text-2xl">Est. Tamale</p>
-              <p className="text-xs opacity-60 sm:text-sm">Northern Region, Ghana</p>
+              <p className="font-display text-xl font-bold text-clay sm:text-2xl">Accra &amp; Tamale</p>
+              <p className="text-xs opacity-60 sm:text-sm">Serving All Regions of Ghana</p>
             </div>
           </Reveal>
         </div>
@@ -140,15 +139,15 @@ function AboutPage() {
 
             <Reveal delay={0.1} className="flex flex-col justify-center lg:col-span-3">
               <p className="mb-5 text-base leading-relaxed opacity-75 sm:text-lg">
-                "I founded Malanga 1 Company Limited to give families in the North a straight,
-                honest path to owning land and a home. For too long, buyers here have had to worry
+                "I founded Malanga 1 Company Limited to give families across Ghana a straight,
+                honest path to owning land and a home. For too long, buyers have had to worry
                 about double sales, missing documents and broken promises. We built this company to
                 change that — one verified plot, one delivered home at a time."
               </p>
               <p className="mb-8 text-sm leading-relaxed opacity-70 sm:text-base">
                 With over a decade of experience across land acquisition, titling and residential
-                development in Tamale and the wider Northern Region, our founder personally
-                oversees every major project — from the first site visit to the final handover.
+                development in Ghana, our founder personally oversees every major project — from
+                the first site visit to the final handover.
               </p>
 
               <div className="flex flex-wrap gap-2 sm:gap-3">
@@ -216,7 +215,7 @@ function AboutPage() {
           <div className="min-w-0">
             <h3 className="mb-2 font-display text-2xl font-bold sm:text-3xl">Come see for yourself.</h3>
             <p className="text-sm break-words opacity-60 sm:text-base">
-              Visit us at {ADDRESS.join(" — ")} — or book a free site tour.
+              Visit us at our Accra (North Legon) or Tamale offices — or book a free site tour.
             </p>
           </div>
           <Link
@@ -231,3 +230,4 @@ function AboutPage() {
     </main>
   );
 }
+

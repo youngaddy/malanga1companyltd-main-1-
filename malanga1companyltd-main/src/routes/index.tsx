@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { motion } from "motion/react";
 import { Search } from "lucide-react";
 import { fetchProperties, type Property } from "@/data/properties";
@@ -9,6 +10,7 @@ import { StatsBand } from "@/components/StatsBand";
 import { Testimonials } from "@/components/Testimonials";
 import { ReviewForm } from "@/components/ReviewForm";
 import heroVilla from "@/assets/hero-villa.jpg";
+import { GHANA_REGIONS, PROPERTY_TYPES } from "@/lib/contact";
 
 import { canonical, DEFAULT_OG_IMAGE, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
@@ -23,17 +25,17 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Malanga 1 Company Limited | Real Estate in Tamale, Ghana" },
+      { title: "Malanga 1 Company Limited | Real Estate Across Ghana" },
       {
         name: "description",
         content:
-          "Premium land plots, houses for sale and rentals in Tamale, Northern Region, Ghana. Verified listings, full documentation, trusted since day one.",
+          "Premium land plots, houses, residential, commercial and mixed-use properties across Ghana. Verified listings, full documentation, trusted service from Accra to Tamale.",
       },
-      { property: "og:title", content: "Malanga 1 Company Limited | Real Estate in Tamale, Ghana" },
+      { property: "og:title", content: "Malanga 1 Company Limited | Real Estate Across Ghana" },
       {
         property: "og:description",
         content:
-          "Premium land plots, houses for sale and rentals in Tamale, Northern Region, Ghana.",
+          "Premium land plots, houses and property services across Ghana. Verified listings and trusted delivery.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonical("/") },
@@ -80,6 +82,19 @@ function Index() {
     stats: Stat[];
   };
   const featured = properties.slice(0, 3);
+  const navigate = useNavigate();
+  const [location, setLocation] = useState("Anywhere");
+  const [propertyType, setPropertyType] = useState("all");
+
+  const handleSearch = () => {
+    navigate({
+      to: "/properties",
+      search: {
+        location: location !== "Anywhere" ? location : undefined,
+        type: propertyType !== "all" ? propertyType : undefined,
+      },
+    });
+  };
 
   return (
     <main>
@@ -102,7 +117,7 @@ function Index() {
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="mb-5 inline-block rounded-full bg-clay/10 px-4 py-1.5 text-[11px] font-bold tracking-widest text-clay uppercase sm:mb-6 sm:text-xs"
             >
-              Tamale's Premier Developer
+              Ghana's Trusted Real Estate Partner
             </motion.span>
             <motion.h1
               initial={{ opacity: 0, y: 24 }}
@@ -110,7 +125,7 @@ function Index() {
               transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="mb-6 font-display text-4xl leading-[0.95] font-bold sm:text-5xl md:text-6xl md:leading-[0.9] lg:text-7xl xl:text-8xl"
             >
-              Building the <span className="text-clay">Future</span> of the North.
+              Building the <span className="text-clay">Future</span> Across Ghana.
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 24 }}
@@ -118,39 +133,53 @@ function Index() {
               transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="mb-8 max-w-md text-base leading-relaxed opacity-70 sm:mb-10 sm:text-lg"
             >
-              Specializing in premium land plots, luxury house rentals, and strategic property
-              development across the Northern Region of Ghana.
+              Premium land plots, residential, commercial and mixed-use properties, and
+              strategic development services — delivered with integrity across every region of Ghana.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 glass-panel flex w-full max-w-lg items-center rounded-full p-2 shadow-lg"
+              className="mt-8 glass-panel flex w-full max-w-2xl flex-col gap-2 rounded-2xl p-3 shadow-lg sm:flex-row sm:items-center sm:rounded-full sm:p-2"
             >
-              <div className="flex-1 px-4 sm:px-6">
+              <div className="flex-1 px-3 sm:px-6">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:text-xs">Location</p>
-                <select className="w-full bg-transparent text-sm font-medium outline-none appearance-none cursor-pointer">
-                  <option>Anywhere</option>
-                  <option>Tamale</option>
-                  <option>Sagnarigu</option>
+                <select
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full bg-transparent text-sm font-medium outline-none cursor-pointer"
+                >
+                  <option value="Anywhere">Anywhere</option>
+                  {GHANA_REGIONS.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
                 </select>
               </div>
-              <div className="h-8 w-px bg-border/50 mx-1 sm:mx-2" />
-              <div className="flex-1 px-4 sm:px-6">
+              <div className="hidden h-8 w-px bg-border/50 mx-1 sm:mx-2 sm:block" />
+              <div className="flex-1 px-3 sm:px-6">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:text-xs">Property Type</p>
-                <select className="w-full bg-transparent text-sm font-medium outline-none appearance-none cursor-pointer">
-                  <option>All Types</option>
-                  <option>Land Plots</option>
-                  <option>Houses</option>
+                <select
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                  className="w-full bg-transparent text-sm font-medium outline-none cursor-pointer"
+                >
+                  {PROPERTY_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
                 </select>
               </div>
-              <Link
-                to="/properties"
-                className="grid size-12 sm:size-14 shrink-0 place-items-center rounded-full bg-clay text-primary-foreground transition-all hover:bg-clay/90 hover:scale-105 shadow-md"
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="grid size-12 sm:size-14 shrink-0 place-items-center rounded-full bg-clay text-primary-foreground transition-all hover:bg-clay/90 hover:scale-105 shadow-md self-end sm:self-auto"
                 aria-label="Search properties"
               >
                 <Search className="size-5 sm:size-6" />
-              </Link>
+              </button>
             </motion.div>
           </div>
 
@@ -163,7 +192,7 @@ function Index() {
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2.5rem] shadow-2xl">
               <img
                 src={heroVilla}
-                alt="Malanga 1 estate home in Tamale"
+                alt="Malanga 1 estate home in Ghana"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
@@ -178,7 +207,7 @@ function Index() {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold">150+ Plots Sold</p>
-                  <p className="truncate text-xs opacity-60">Across Tamale &amp; Sagnarigu</p>
+                  <p className="truncate text-xs opacity-60">Across Ghana</p>
                 </div>
               </div>
             </div>
@@ -212,10 +241,10 @@ function Index() {
               </Link>
               <Link
                 to="/properties"
-                search={{ type: "rental" }}
+                search={{ type: "house" }}
                 className="rounded-full border border-earth/10 px-6 py-4 transition-colors hover:bg-clay/5"
               >
-                Rentals
+                Houses
               </Link>
             </Reveal>
           </div>
