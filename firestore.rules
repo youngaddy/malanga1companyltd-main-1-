@@ -21,6 +21,24 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Service profile images — public read, admin write.
+    match /serviceProfiles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // About page alliance logos and details — public read, admin write.
+    match /alliances/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // About page team album photos — public read, admin write.
+    match /teamAlbum/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Testimonials — public sees approved ones; anyone may submit a pending review.
     match /testimonials/{id} {
       allow read: if isAdmin() || resource.data.approved == true;

@@ -1,17 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Reveal } from "@/components/Reveal";
 import { CountUp } from "@/components/CountUp";
-import { Phone, MessageCircle, Mail } from "lucide-react";
+import { Lightbox, type LightboxItem } from "@/components/Lightbox";
+import { Phone, MessageCircle, Mail, Expand, ArrowUpRight } from "lucide-react";
 import aboutTeam from "@/assets/team_new.jpg";
 import founderAsset from "@/assets/founder_new.jpg";
 import { PHONE_DISPLAY, PHONE_TEL, EMAIL, whatsappUrl } from "@/lib/contact";
 import { fetchStats, type Stat } from "@/data/site-content";
+import { fetchAlliances, fetchTeamAlbum, type Alliance, type TeamAlbumItem } from "@/data/about";
 import { canonical, DEFAULT_OG_IMAGE, organizationJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   loader: async () => {
-    const stats = await fetchStats();
-    return { stats };
+    const [stats, alliances, teamAlbum] = await Promise.all([
+      fetchStats(),
+      fetchAlliances(),
+      fetchTeamAlbum(),
+    ]);
+    return { stats, alliances, teamAlbum };
   },
   head: () => ({
     meta: [
@@ -64,8 +71,42 @@ const values = [
   },
 ];
 
+const fallbackAlbum: TeamAlbumItem[] = [
+  {
+    id: "default-founder",
+    image: founderAsset,
+    caption: "Alhaji Malanga — Founder & Managing Director",
+    category: "Leadership",
+    order: 0,
+  },
+  {
+    id: "default-team",
+    image: aboutTeam,
+    caption: "The Malanga 1 team",
+    category: "Our Team",
+    order: 1,
+  },
+];
+
 function AboutPage() {
-  const { stats } = Route.useLoaderData() as { stats: Stat[] };
+  const { stats, alliances, teamAlbum } = Route.useLoaderData() as {
+    stats: Stat[];
+    alliances: Alliance[];
+    teamAlbum: TeamAlbumItem[];
+  };
+  const album = teamAlbum.length ? teamAlbum : fallbackAlbum;
+  const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+
+  function openAlbum(index: number) {
+    setLightbox({
+      items: album.map((item) => ({
+        src: item.image,
+        caption: item.caption || item.category || "Malanga 1 team album",
+      })),
+      index,
+    });
+  }
+
   return (
     <main className="px-4 pt-28 pb-24 sm:px-6 md:pt-40 md:pb-32">
       <div className="mx-auto max-w-7xl">
@@ -84,7 +125,7 @@ function AboutPage() {
             </p>
             <p className="max-w-xl text-sm leading-relaxed opacity-70 sm:text-base">
               Founded on the belief that property ownership should be safe and simple, we've grown
-              into one of the region's most trusted developers, delivering verified plots and
+              into one of Ghana's most trusted developers, delivering verified plots and
               quality homes with complete documentation every time.
             </p>
           </Reveal>
@@ -176,6 +217,56 @@ function AboutPage() {
           </div>
         </section>
 
+        {/* Team Album */}
+        <section className="mb-20 md:mb-24">
+          <Reveal className="mb-10 max-w-2xl md:mb-12">
+            <span className="mb-4 inline-block rounded-full bg-clay/10 px-4 py-1.5 text-xs font-bold tracking-widest text-clay uppercase">
+              Our People
+            </span>
+            <h2 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+              Team <span className="text-clay">Album</span>
+            </h2>
+            <p className="text-sm opacity-60 sm:text-base">
+              Moments with our leadership, team members and the communities we serve across Ghana.
+              Tap any photo to view it full-screen.
+            </p>
+          </Reveal>
+
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {album.map((item, i) => (
+              <Reveal key={item.id} delay={(i % 3) * 0.08} className="break-inside-avoid">
+                <button
+                  type="button"
+                  onClick={() => openAlbum(i)}
+                  aria-label={`View ${item.caption || "team album photo"} full-screen`}
+                  className="group relative block w-full overflow-hidden rounded-[2rem] bg-muted text-left shadow-lg"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.caption || "Malanga 1 team album"}
+                    loading="lazy"
+                    width={960}
+                    height={720}
+                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="glass-strong absolute top-4 right-4 grid size-10 place-items-center rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <Expand className="size-4" />
+                  </span>
+                  {(item.category || item.caption) && (
+                    <div className="absolute right-4 bottom-4 left-4 translate-y-2 rounded-2xl bg-black/55 px-5 py-3 text-white opacity-0 backdrop-blur transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                      {item.category && (
+                        <p className="text-[10px] font-bold tracking-widest uppercase opacity-75">
+                          {item.category}
+                        </p>
+                      )}
+                      {item.caption && <p className="text-sm font-semibold">{item.caption}</p>}
+                    </div>
+                  )}
+                </button>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         <div className="mb-20 grid grid-cols-2 gap-4 sm:gap-6 md:mb-24 lg:grid-cols-4">
           {stats.map((s, i) => (
@@ -211,6 +302,76 @@ function AboutPage() {
           ))}
         </div>
 
+        {/* Alliances */}
+        {alliances.length > 0 && (
+          <section className="mb-20 md:mb-24">
+            <Reveal className="mb-10 max-w-2xl md:mb-12">
+              <span className="mb-4 inline-block rounded-full bg-clay/10 px-4 py-1.5 text-xs font-bold tracking-widest text-clay uppercase">
+                Working Together
+              </span>
+              <h2 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+                Our <span className="text-clay">Alliances</span>
+              </h2>
+              <p className="text-sm opacity-60 sm:text-base">
+                Partners, institutions and organisations we work with to deliver trusted property
+                solutions across Ghana.
+              </p>
+            </Reveal>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {alliances.map((partner, i) => {
+                const content = (
+                  <>
+                    {partner.image ? (
+                      <div className="mb-5 flex h-40 items-center justify-center overflow-hidden rounded-2xl bg-white p-4">
+                        <img
+                          src={partner.image}
+                          alt={partner.name || "Alliance partner"}
+                          loading="lazy"
+                          width={480}
+                          height={300}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mb-5 grid h-40 place-items-center rounded-2xl bg-clay/10 font-display text-3xl font-bold text-clay">
+                        {(partner.name || "M").slice(0, 1)}
+                      </div>
+                    )}
+                    <h3 className="mb-2 text-xl font-bold">{partner.name}</h3>
+                    {partner.description && (
+                      <p className="text-sm leading-relaxed opacity-70">{partner.description}</p>
+                    )}
+                    {partner.website && (
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-clay">
+                        Visit website <ArrowUpRight className="size-4" />
+                      </span>
+                    )}
+                  </>
+                );
+                return (
+                  <Reveal key={partner.id} delay={i * 0.08}>
+                    {partner.website ? (
+                      <a
+                        href={partner.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="glass-panel flex h-full flex-col rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-clay/5 sm:p-8"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div className="glass-panel flex h-full flex-col rounded-3xl p-6 sm:p-8">
+                        {content}
+                      </div>
+                    )}
+                  </Reveal>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         <Reveal className="glass-strong flex flex-col items-center justify-between gap-6 rounded-[2rem] p-8 text-center shadow-xl sm:gap-8 sm:rounded-[2.5rem] sm:p-10 md:flex-row md:p-14 md:text-left">
           <div className="min-w-0">
             <h3 className="mb-2 font-display text-2xl font-bold sm:text-3xl">Come see for yourself.</h3>
@@ -227,7 +388,15 @@ function AboutPage() {
         </Reveal>
 
       </div>
+
+      {lightbox && (
+        <Lightbox
+          items={lightbox.items}
+          index={lightbox.index}
+          onClose={() => setLightbox(null)}
+          onChange={(index) => setLightbox((current) => (current ? { ...current, index } : current))}
+        />
+      )}
     </main>
   );
 }
-

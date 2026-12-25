@@ -1,10 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Reveal } from "@/components/Reveal";
-import { Truck, CheckCircle2, ArrowUpRight } from "lucide-react";
-import { INTEGRATED_SERVICES } from "@/data/services";
+import { Lightbox, type LightboxItem } from "@/components/Lightbox";
+import { Truck, CheckCircle2, ArrowUpRight, Expand, Images } from "lucide-react";
+import { INTEGRATED_SERVICES, fetchServiceProfiles, type ServiceProfileMap } from "@/data/services";
 import * as seo from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
+  loader: async () => {
+    const profiles = await fetchServiceProfiles();
+    return { profiles };
+  },
   head: () => ({
     meta: [
       { title: "Our Services — Malanga 1 Company Limited" },
@@ -85,7 +91,25 @@ const steps = [
   { num: "04", title: "Handover", text: "You receive your keys or documents — your property, secured." },
 ];
 
+function serviceImages(profile?: { image?: string; gallery?: string[] }): string[] {
+  const list = [profile?.image || "", ...(profile?.gallery || [])].filter(Boolean);
+  return Array.from(new Set(list));
+}
+
 function ServicesPage() {
+  const { profiles } = Route.useLoaderData() as { profiles: ServiceProfileMap };
+  const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+
+  function openServiceImages(serviceTitle: string, images: string[], index = 0) {
+    setLightbox({
+      items: images.map((src, i) => ({
+        src,
+        caption: images.length > 1 ? `${serviceTitle} — photo ${i + 1}` : serviceTitle,
+      })),
+      index,
+    });
+  }
+
   return (
     <main className="px-4 pt-28 pb-24 sm:px-6 md:pt-40 md:pb-32">
       <div className="mx-auto max-w-7xl">
@@ -113,17 +137,74 @@ function ServicesPage() {
         </Reveal>
 
         <div className="mb-24 grid gap-6 sm:grid-cols-2 md:mb-32 lg:grid-cols-4">
-          {INTEGRATED_SERVICES.map((service, i) => (
-            <Reveal key={service.title} delay={i * 0.06}>
-              <div className="glass-panel group flex h-full flex-col rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-clay/5 sm:p-8">
-                <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-clay font-bold text-primary-foreground">
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-                <h3 className="mb-3 text-xl font-bold">{service.title}</h3>
-                <p className="text-sm leading-relaxed opacity-70">{service.text}</p>
-              </div>
-            </Reveal>
-          ))}
+          {INTEGRATED_SERVICES.map((service, i) => {
+            const profile = profiles[service.slug];
+            const images = serviceImages(profile);
+            const cover = images[0];
+            const description = profile?.description?.trim() || service.text;
+            return (
+              <Reveal key={service.slug} delay={i * 0.06}>
+                <article className="glass-panel group flex h-full flex-col rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-clay/5 sm:p-8">
+                  {cover ? (
+                    <button
+                      type="button"
+                      onClick={() => openServiceImages(service.title, images)}
+                      aria-label={`View images for ${service.title}`}
+                      className="relative mb-6 block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted text-left"
+                    >
+                      <img
+                        src={cover}
+                        alt={`${service.title} — Malanga 1 Company Limited`}
+                        loading="lazy"
+                        width={800}
+                        height={600}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-xl bg-clay text-sm font-bold text-primary-foreground shadow-md">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      {images.length > 1 && (
+                        <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                          <Images className="size-3.5" /> {images.length} photos
+                        </span>
+                      )}
+                      <span className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-white/85 text-earth opacity-0 shadow transition-opacity duration-300 group-hover:opacity-100">
+                        <Expand className="size-4" />
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-clay font-bold text-primary-foreground">
+                      {String(i + 1).padStart(2, "0")}
+                    </div>
+                  )}
+                  <h3 className="mb-3 text-xl font-bold">{service.title}</h3>
+                  <p className="text-sm leading-relaxed opacity-70">{description}</p>
+                  {images.length > 1 && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {images.slice(1, 4).map((src, idx) => (
+                        <button
+                          key={src + idx}
+                          type="button"
+                          onClick={() => openServiceImages(service.title, images, idx + 1)}
+                          aria-label={`View ${service.title} photo ${idx + 2}`}
+                          className="size-12 overflow-hidden rounded-xl border border-earth/10 bg-muted"
+                        >
+                          <img
+                            src={src}
+                            alt={`${service.title} detail ${idx + 2}`}
+                            loading="lazy"
+                            width={96}
+                            height={96}
+                            className="h-full w-full object-cover transition-transform duration-300 hover:scale-110"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
 
         <Reveal className="mb-10 text-center md:mb-14">
@@ -183,7 +264,6 @@ function ServicesPage() {
           ))}
         </div>
 
-
         <Reveal className="glass-strong flex flex-col items-center justify-between gap-6 rounded-[2rem] p-8 text-center shadow-xl sm:gap-8 sm:rounded-[2.5rem] sm:p-10 md:flex-row md:p-14 md:text-left">
           <div>
             <h3 className="mb-2 font-display text-2xl font-bold sm:text-3xl">
@@ -200,6 +280,15 @@ function ServicesPage() {
         </Reveal>
 
       </div>
+
+      {lightbox && (
+        <Lightbox
+          items={lightbox.items}
+          index={lightbox.index}
+          onClose={() => setLightbox(null)}
+          onChange={(index) => setLightbox((current) => (current ? { ...current, index } : current))}
+        />
+      )}
     </main>
   );
 }

@@ -7,7 +7,15 @@ import { routeTree } from "./routeTree.gen";
  * time for SEO, but the content can change at any moment from the admin
  * dashboard, so the client refreshes them once after hydration.
  */
-const FIRESTORE_ROUTES = new Set(["/", "/properties", "/properties/", "/gallery", "/properties/$id"]);
+const FIRESTORE_ROUTES = new Set([
+  "/",
+  "/properties",
+  "/properties/",
+  "/gallery",
+  "/properties/$id",
+  "/services",
+  "/about",
+]);
 
 export const getRouter = () => {
   const queryClient = new QueryClient();

@@ -70,7 +70,7 @@
       .topbar .brand h1 { font-size: 20px; }
       .topbar .brand span { color: var(--muted); font-size: 13px; }
       .topbar .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-      .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 22px; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
       .stat-card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
       .stat-card .n { font-size: 26px; font-weight: 800; }
       .stat-card .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
@@ -126,7 +126,7 @@
             <div class="muted" style="font-size: 13px">Admin dashboard</div>
           </div>
         </div>
-        <p>Sign in to manage properties, gallery, testimonials, messages and homepage stats.</p>
+        <p>Sign in to manage properties, gallery, services, team album, alliances, testimonials, messages and homepage stats.</p>
         <form id="login-form">
           <div>
             <label for="password">Admin password</label>
@@ -158,6 +158,9 @@
       <div class="tabs" id="tabs">
         <button data-tab="properties" class="active">Properties</button>
         <button data-tab="gallery">Gallery</button>
+        <button data-tab="services">Services</button>
+        <button data-tab="album">Team Album</button>
+        <button data-tab="alliances">Alliances</button>
         <button data-tab="testimonials">Testimonials</button>
         <button data-tab="messages">Messages</button>
         <button data-tab="stats">Stats</button>
@@ -188,6 +191,42 @@
           <tbody id="gallery-body"></tbody>
         </table></div>
         <div id="gallery-empty" class="empty hidden">No gallery images yet.</div>
+      </section>
+
+      <section id="panel-services" class="panel hidden">
+        <div class="panel-head">
+          <h2>Service profiles &amp; images</h2>
+          <span class="hint">Add a cover photo and gallery to each integrated service on the Services page.</span>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Cover</th><th>Service</th><th>Photos</th><th>Description</th><th>Actions</th></tr></thead>
+          <tbody id="services-body"></tbody>
+        </table></div>
+        <div id="services-empty" class="empty hidden">No services found.</div>
+      </section>
+
+      <section id="panel-album" class="panel hidden">
+        <div class="panel-head">
+          <h2>Team Album</h2>
+          <button class="btn small" id="add-album-btn">+ Add album photo</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Photo</th><th>Caption</th><th>Category</th><th>Order</th><th>Actions</th></tr></thead>
+          <tbody id="album-body"></tbody>
+        </table></div>
+        <div id="album-empty" class="empty hidden">No team album photos yet. Photos you add here appear on the About page.</div>
+      </section>
+
+      <section id="panel-alliances" class="panel hidden">
+        <div class="panel-head">
+          <h2>Alliances</h2>
+          <button class="btn small" id="add-alliance-btn">+ Add alliance</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Image</th><th>Name</th><th>Description</th><th>Website</th><th>Order</th><th>Actions</th></tr></thead>
+          <tbody id="alliances-body"></tbody>
+        </table></div>
+        <div id="alliances-empty" class="empty hidden">No alliances yet. Add partner logos and details to show them on the About page.</div>
       </section>
 
       <section id="panel-testimonials" class="panel hidden">
@@ -236,7 +275,7 @@
         getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
       } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
       import {
-        getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc,
+        getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, setDoc,
         serverTimestamp, arrayUnion,
       } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
       import {
@@ -258,8 +297,22 @@
       const storage = getStorage(app);
       const ADMIN_EMAIL = "admin@malanga1company.com";
 
+      const SERVICES = [
+        { slug: "property-management", title: "Property Management Services", text: "End-to-end management of residential, commercial and mixed-use properties for owners and investors." },
+        { slug: "construction-management", title: "Construction Management", text: "We plan and supervise budgets, contractors, materials and timelines from groundbreaking to handover." },
+        { slug: "engineering-services", title: "Engineering Services", text: "Structural, civil and site engineering support that keeps every project safe and build-ready." },
+        { slug: "architectural-services", title: "Architectural Services", text: "Modern, climate-responsive designs tailored to your land, lifestyle and budget." },
+        { slug: "land-sales-rent", title: "Land Sales/Rent", text: "Verified land and plots available for sale or lease, with clear documentation." },
+        { slug: "land-demarcations", title: "Land Demarcations", text: "Accurate surveying and boundary demarcation so you know exactly what you own." },
+        { slug: "house-sales-rent", title: "House Sales/Rent", text: "Buy, sell or rent family homes and executive apartments with confidence." },
+        { slug: "property-documentation", title: "Property Documentation Service", text: "Title verification, indenture processing and all the legal paperwork handled transparently." },
+      ];
+
       const state = {
         properties: [],
+        serviceProfiles: {},
+        teamAlbum: [],
+        alliances: [],
         testimonials: [],
         messages: [],
         stats: [],
@@ -412,14 +465,30 @@
       }
 
       async function loadAll() {
-        const [propertiesSnap, testimonialsSnap, messagesSnap, statsSnap] = await Promise.all([
+        const [propertiesSnap, serviceProfilesSnap, teamAlbumSnap, alliancesSnap, testimonialsSnap, messagesSnap, statsSnap] = await Promise.all([
           getDocs(collection(db, "properties")),
+          getDocs(collection(db, "serviceProfiles")),
+          getDocs(collection(db, "teamAlbum")),
+          getDocs(collection(db, "alliances")),
           getDocs(collection(db, "testimonials")),
           getDocs(collection(db, "messages")),
           getDocs(collection(db, "stats")),
         ]);
 
         state.properties = propertiesSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
+
+        state.serviceProfiles = {};
+        serviceProfilesSnap.docs.forEach((d) => {
+          state.serviceProfiles[d.id] = { id: d.id, ...d.data() };
+        });
+
+        state.teamAlbum = teamAlbumSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
+
+        state.alliances = alliancesSnap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
 
@@ -442,6 +511,9 @@
         renderStatsBar();
         renderProperties();
         renderGallery();
+        renderServices();
+        renderTeamAlbum();
+        renderAlliances();
         renderTestimonials();
         renderMessages();
         renderStats();
@@ -452,9 +524,16 @@
           (sum, p) => sum + (Array.isArray(p.gallery) ? p.gallery.length : 0),
           0,
         );
+        const servicePhotoCount = Object.values(state.serviceProfiles).reduce(
+          (sum, p) => sum + (p.image ? 1 : 0) + (Array.isArray(p.gallery) ? p.gallery.length : 0),
+          0,
+        );
         const cards = [
           ["Properties", state.properties.length],
           ["Gallery", galleryCount],
+          ["Service photos", servicePhotoCount],
+          ["Team Album", state.teamAlbum.length],
+          ["Alliances", state.alliances.length],
           ["Testimonials", state.testimonials.length],
           ["Messages", state.messages.length],
           ["Stats", state.stats.length],
@@ -512,6 +591,68 @@
         }
         body.innerHTML = rows.join("");
         empty.classList.toggle("hidden", rows.length > 0);
+      }
+
+      function renderServices() {
+        const body = $("services-body");
+        const empty = $("services-empty");
+        body.innerHTML = SERVICES.map((service) => {
+          const profile = state.serviceProfiles[service.slug] || {};
+          const gallery = Array.isArray(profile.gallery) ? profile.gallery : [];
+          const cover = profile.image || gallery[0] || "";
+          const count = (profile.image ? 1 : 0) + gallery.length;
+          return `<tr>
+            <td>${cover ? `<img class="thumb" src="${esc(cover)}" alt="" />` : `<div class="thumb"></div>`}</td>
+            <td><strong>${esc(service.title)}</strong><div class="muted" style="font-size:12px;max-width:320px">${esc(profile.description || service.text)}</div></td>
+            <td>${count}</td>
+            <td>${profile.description ? `<span class="badge on">Custom</span>` : `<span class="badge off">Default</span>`}</td>
+            <td><div class="row-actions">
+              <button class="btn small ghost" data-edit-service="${service.slug}">Edit profile</button>
+            </div></td>
+          </tr>`;
+        }).join("");
+        empty.classList.toggle("hidden", SERVICES.length > 0);
+      }
+
+      function renderTeamAlbum() {
+        const body = $("album-body");
+        const empty = $("album-empty");
+        body.innerHTML = state.teamAlbum
+          .map(
+            (item) => `<tr>
+              <td>${item.image ? `<img class="thumb" src="${esc(item.image)}" alt="" />` : `<div class="thumb"></div>`}</td>
+              <td><strong>${esc(item.caption || "—")}</strong></td>
+              <td>${esc(item.category || "—")}</td>
+              <td>${esc(item.order ?? 0)}</td>
+              <td><div class="row-actions">
+                <button class="btn small ghost" data-edit-album="${item.id}">Edit</button>
+                <button class="btn small danger" data-delete-album="${item.id}">Delete</button>
+              </div></td>
+            </tr>`,
+          )
+          .join("");
+        empty.classList.toggle("hidden", state.teamAlbum.length > 0);
+      }
+
+      function renderAlliances() {
+        const body = $("alliances-body");
+        const empty = $("alliances-empty");
+        body.innerHTML = state.alliances
+          .map(
+            (item) => `<tr>
+              <td>${item.image ? `<img class="thumb" src="${esc(item.image)}" alt="" />` : `<div class="thumb"></div>`}</td>
+              <td><strong>${esc(item.name || "—")}</strong></td>
+              <td style="max-width:280px">${esc(item.description || "—")}</td>
+              <td>${item.website ? `<a href="${esc(item.website)}" target="_blank" rel="noopener noreferrer">${esc(item.website)}</a>` : "—"}</td>
+              <td>${esc(item.order ?? 0)}</td>
+              <td><div class="row-actions">
+                <button class="btn small ghost" data-edit-alliance="${item.id}">Edit</button>
+                <button class="btn small danger" data-delete-alliance="${item.id}">Delete</button>
+              </div></td>
+            </tr>`,
+          )
+          .join("");
+        empty.classList.toggle("hidden", state.alliances.length > 0);
       }
 
       function renderTestimonials() {
@@ -727,6 +868,185 @@
         };
       }
 
+      function openServiceModal(slug) {
+        const index = SERVICES.findIndex((service) => service.slug === slug);
+        const service = SERVICES[index];
+        if (!service) return;
+        const profile = state.serviceProfiles[slug] || {};
+        const { body, close } = openModal(`Service profile — ${service.title}`, `
+          <form id="service-form" class="form-grid">
+            <div class="note">Add a cover image and any extra photos for this service. They appear in the profile card on the Services page.</div>
+            <div><label>Profile description</label><textarea name="description" rows="3">${esc(profile.description || service.text)}</textarea></div>
+            <div>
+              <label>Cover image URL</label>
+              <div class="upload-row">
+                <input name="image" id="service-image" value="${esc(profile.image || "")}" placeholder="https://…" />
+                <input type="file" id="service-image-file" accept="image/*" />
+                <span id="service-image-status" class="muted" style="font-size:12px"></span>
+              </div>
+              <img id="service-image-preview" class="preview" ${profile.image ? `src="${esc(profile.image)}" style="display:block"` : ""} alt="" />
+            </div>
+            <div>
+              <label>Gallery image URLs (one per line)</label>
+              <textarea name="gallery" id="service-gallery" rows="4" placeholder="https://…">${esc((profile.gallery || []).join("\n"))}</textarea>
+              <div class="upload-row" style="margin-top:8px">
+                <input type="file" id="service-gallery-files" accept="image/*" multiple />
+                <span id="service-gallery-status" class="muted" style="font-size:12px"></span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn ghost" id="service-cancel">Cancel</button>
+              <button type="submit" class="btn">Save profile</button>
+            </div>
+          </form>
+        `);
+        wireUpload("service-image-file", "service-image", "service-image-preview");
+        wireUpload("service-gallery-files", "service-gallery", null, true);
+        applyStorageState(body);
+        body.querySelector("#service-cancel").onclick = close;
+        body.querySelector("#service-form").onsubmit = async (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const payload = {
+            title: service.title,
+            description: String(data.get("description") || "").trim(),
+            image: String(data.get("image") || "").trim(),
+            gallery: parseLines(data.get("gallery")),
+            order: index + 1,
+            updatedAt: serverTimestamp(),
+          };
+          try {
+            await setDoc(doc(db, "serviceProfiles", slug), payload, { merge: true });
+            toast("Service profile saved");
+            close();
+            await loadAll();
+          } catch (error) {
+            console.error(error);
+            toast(error.message, true);
+          }
+        };
+      }
+
+      function openAlbumModal(item) {
+        const isEdit = Boolean(item);
+        const a = item || {};
+        const nextOrder = state.teamAlbum.length
+          ? Math.max(...state.teamAlbum.map((i) => Number(i.order ?? 0))) + 1
+          : 1;
+        const { body, close } = openModal(isEdit ? "Edit album photo" : "Add album photo", `
+          <form id="album-form" class="form-grid">
+            <div class="note">Photos appear in the Team Album section on the About page. Add CEO photos, team pictures, office moments and more.</div>
+            <div>
+              <label>Image URL</label>
+              <div class="upload-row">
+                <input name="image" id="album-image" required value="${esc(a.image || "")}" placeholder="https://…" />
+                <input type="file" id="album-image-file" accept="image/*" />
+                <span id="album-image-status" class="muted" style="font-size:12px"></span>
+              </div>
+              <img id="album-image-preview" class="preview" ${a.image ? `src="${esc(a.image)}" style="display:block"` : ""} alt="" />
+            </div>
+            <div><label>Caption</label><input name="caption" value="${esc(a.caption || "")}" placeholder="Alhaji Malanga with the team" /></div>
+            <div class="form-row">
+              <div><label>Category</label><input name="category" value="${esc(a.category || "")}" placeholder="CEO, Team, Office, Event" /></div>
+              <div><label>Order</label><input name="order" type="number" value="${esc(a.order ?? nextOrder)}" /></div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn ghost" id="album-cancel">Cancel</button>
+              <button type="submit" class="btn">${isEdit ? "Save changes" : "Add photo"}</button>
+            </div>
+          </form>
+        `);
+        wireUpload("album-image-file", "album-image", "album-image-preview");
+        applyStorageState(body);
+        body.querySelector("#album-cancel").onclick = close;
+        body.querySelector("#album-form").onsubmit = async (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const payload = {
+            image: String(data.get("image") || "").trim(),
+            caption: String(data.get("caption") || "").trim(),
+            category: String(data.get("category") || "").trim(),
+            order: Number(data.get("order") || nextOrder),
+          };
+          if (!payload.image) {
+            toast("Add an image first", true);
+            return;
+          }
+          try {
+            if (isEdit) {
+              await updateDoc(doc(db, "teamAlbum", item.id), payload);
+              toast("Album photo updated");
+            } else {
+              await addDoc(collection(db, "teamAlbum"), { ...payload, createdAt: serverTimestamp() });
+              toast("Album photo added");
+            }
+            close();
+            await loadAll();
+          } catch (error) {
+            console.error(error);
+            toast(error.message, true);
+          }
+        };
+      }
+
+      function openAllianceModal(alliance) {
+        const isEdit = Boolean(alliance);
+        const a = alliance || {};
+        const nextOrder = state.alliances.length
+          ? Math.max(...state.alliances.map((i) => Number(i.order ?? 0))) + 1
+          : 1;
+        const { body, close } = openModal(isEdit ? "Edit alliance" : "Add alliance", `
+          <form id="alliance-form" class="form-grid">
+            <div class="note">Alliances appear in the Our Alliances section on the About page with their logo, name and link.</div>
+            <div><label>Name</label><input name="name" required value="${esc(a.name || "")}" placeholder="Partner or institution name" /></div>
+            <div><label>Description</label><textarea name="description" rows="3" placeholder="How you work together">${esc(a.description || "")}</textarea></div>
+            <div><label>Website (optional)</label><input name="website" value="${esc(a.website || "")}" placeholder="https://…" /></div>
+            <div>
+              <label>Logo or image URL</label>
+              <div class="upload-row">
+                <input name="image" id="alliance-image" value="${esc(a.image || "")}" placeholder="https://…" />
+                <input type="file" id="alliance-image-file" accept="image/*" />
+                <span id="alliance-image-status" class="muted" style="font-size:12px"></span>
+              </div>
+              <img id="alliance-image-preview" class="preview" ${a.image ? `src="${esc(a.image)}" style="display:block"` : ""} alt="" />
+            </div>
+            <div><label>Order</label><input name="order" type="number" value="${esc(a.order ?? nextOrder)}" /></div>
+            <div class="form-actions">
+              <button type="button" class="btn ghost" id="alliance-cancel">Cancel</button>
+              <button type="submit" class="btn">${isEdit ? "Save changes" : "Add alliance"}</button>
+            </div>
+          </form>
+        `);
+        wireUpload("alliance-image-file", "alliance-image", "alliance-image-preview");
+        applyStorageState(body);
+        body.querySelector("#alliance-cancel").onclick = close;
+        body.querySelector("#alliance-form").onsubmit = async (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const payload = {
+            name: String(data.get("name") || "").trim(),
+            description: String(data.get("description") || "").trim(),
+            website: String(data.get("website") || "").trim(),
+            image: String(data.get("image") || "").trim(),
+            order: Number(data.get("order") || nextOrder),
+          };
+          try {
+            if (isEdit) {
+              await updateDoc(doc(db, "alliances", alliance.id), payload);
+              toast("Alliance updated");
+            } else {
+              await addDoc(collection(db, "alliances"), { ...payload, createdAt: serverTimestamp() });
+              toast("Alliance added");
+            }
+            close();
+            await loadAll();
+          } catch (error) {
+            console.error(error);
+            toast(error.message, true);
+          }
+        };
+      }
+
       function openTestimonialModal(testimonial) {
         const t = testimonial;
         const { body, close } = openModal("Edit testimonial", `
@@ -929,14 +1249,14 @@
         document.querySelectorAll("#tabs button").forEach((button) => {
           button.classList.toggle("active", button.dataset.tab === tab);
         });
-        ["properties", "gallery", "testimonials", "messages", "stats"].forEach((name) => {
+        ["properties", "gallery", "services", "album", "alliances", "testimonials", "messages", "stats"].forEach((name) => {
           $(`panel-${name}`).classList.toggle("hidden", name !== tab);
         });
       }
 
       // Event delegation for table actions.
       document.addEventListener("click", async (event) => {
-        const target = event.target.closest("[data-edit-property], [data-delete-property], [data-delete-gallery], [data-approve-testimonial], [data-edit-testimonial], [data-delete-testimonial], [data-delete-message], [data-edit-stat], [data-delete-stat]");
+        const target = event.target.closest("[data-edit-property], [data-delete-property], [data-delete-gallery], [data-edit-service], [data-edit-album], [data-delete-album], [data-edit-alliance], [data-delete-alliance], [data-approve-testimonial], [data-edit-testimonial], [data-delete-testimonial], [data-delete-message], [data-edit-stat], [data-delete-stat]");
         if (!target) return;
         const { dataset } = target;
 
@@ -981,6 +1301,18 @@
           if (stat) openStatModal(stat);
         } else if (dataset.deleteStat) {
           await handleDelete("stats", dataset.deleteStat, "stat");
+        } else if (dataset.editService) {
+          openServiceModal(dataset.editService);
+        } else if (dataset.editAlbum) {
+          const item = state.teamAlbum.find((entry) => entry.id === dataset.editAlbum);
+          if (item) openAlbumModal(item);
+        } else if (dataset.deleteAlbum) {
+          await handleDelete("teamAlbum", dataset.deleteAlbum, "album photo");
+        } else if (dataset.editAlliance) {
+          const item = state.alliances.find((entry) => entry.id === dataset.editAlliance);
+          if (item) openAllianceModal(item);
+        } else if (dataset.deleteAlliance) {
+          await handleDelete("alliances", dataset.deleteAlliance, "alliance");
         }
       });
 
@@ -990,6 +1322,8 @@
       });
       $("add-property-btn").onclick = () => openPropertyModal(null);
       $("add-gallery-btn").onclick = openGalleryModal;
+      $("add-album-btn").onclick = () => openAlbumModal(null);
+      $("add-alliance-btn").onclick = () => openAllianceModal(null);
       $("add-stat-btn").onclick = () => openStatModal(null);
       $("seed-btn").onclick = seedData;
       $("logout-btn").onclick = () => signOut(auth);
