@@ -1,8 +1,8 @@
 # Firebase Deployment
 
 The site is hosted on Firebase: the React frontend on Firebase Hosting, the data
-in Firestore, and images in Firebase Storage. There is no custom backend server,
-so nothing sleeps and there is no Render/FastAPI dependency anymore.
+in Firestore, authentication via Firebase Auth, and images in Firebase Storage
+when enabled. There is no separate backend server.
 
 | Thing | Value |
 |-------|-------|
@@ -23,8 +23,9 @@ Browser
   │                        │   /gallery, /contact, /services   (SEO)
   │                        └── /_shell.html fallback ──► client router
   │                            handles any other URL, e.g. /properties/<id>
-  ├── Firestore  ──► properties, stats, testimonials, messages
-  └── Storage    ──► property photos uploaded from the dashboard
+  ├── Firestore  ──► properties, serviceProfiles, teamAlbum, alliances,
+  │                   stats, testimonials, messages
+  └── Auth/Storage ──► admin login and uploaded property/service images
 ```
 
 - **Public visitors** can read properties, stats and approved testimonials, and
@@ -142,7 +143,10 @@ on its own.
 
 | Collection | Fields |
 |------------|--------|
-| `properties` | `title`, `description`, `price`, `location`, `tag`, `tagFeatured`, `type` (`plot` \| `house` \| `rental`), `image`, `gallery[]`, `longDescription`, `features[]`, `specs[{label,value}]`, `order`, `createdAt`, `updatedAt` |
+| `properties` | `title`, `description`, `price`, `location`, `tag`, `tagFeatured`, `type` (`plot` \| `house` \| `rental` \| `residential` \| `industrial` \| `commercial` \| `mixed-use`), `image`, `gallery[]`, `longDescription`, `features[]`, `specs[{label,value}]`, `order`, `createdAt`, `updatedAt` |
+| `serviceProfiles` | `title`, `description`, `image`, `gallery[]`, `order`, `updatedAt` (document id is the service slug, e.g. `property-management`) |
+| `teamAlbum` | `image`, `caption`, `category`, `order`, `createdAt` |
+| `alliances` | `name`, `description`, `image`, `website`, `order`, `createdAt` |
 | `stats` | `label`, `value`, `suffix`, `order` |
 | `testimonials` | `name`, `role`, `quote`, `rating`, `approved`, `createdAt` |
 | `messages` | `name`, `phone`, `email`, `message`, `propertyId`, `createdAt` |
@@ -150,9 +154,3 @@ on its own.
 Property image paths written by the seed script look like
 `/src/assets/hero-villa.jpg`. The frontend maps those to the hashed files that
 Vite produces at build time, so they keep working in production.
-
-## The old Render backend
-
-`backend/` and `render.yaml` are no longer used by the website and can be
-removed whenever you are comfortable doing so. They are left in place so the
-previous implementation stays available for reference.

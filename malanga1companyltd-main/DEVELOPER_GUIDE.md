@@ -493,13 +493,8 @@ Set these in your hosting environment (Cloudflare Workers dashboard):
 
 ### Alternative deployment: Static hosting
 
-If deploying to a static host (Netlify, Vercel, etc.), you can use:
-
-```bash
-npm run build
-# Serve .output/public/ as static files
-# .output/server/ needs a Node.js server adapter
-```
+Production deploys to Firebase Hosting. See [FIREBASE.md](../../FIREBASE.md)
+for the build and deploy commands.
 
 ---
 

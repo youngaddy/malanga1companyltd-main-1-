@@ -1,7 +1,7 @@
 # Malanga 1 Admin Dashboard Guide
 
-The website and its dashboard now run entirely on Firebase, so there is no
-sleeping server and no Render wake-up delay.
+The website and its dashboard run entirely on Firebase — no separate backend
+server is needed.
 
 ## Accessing the Dashboard
 

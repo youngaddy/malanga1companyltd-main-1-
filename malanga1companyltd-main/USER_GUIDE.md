@@ -336,7 +336,7 @@ See the [Developer Guide](./DEVELOPER_GUIDE.md#deployment) for deployment instru
 ### "Where are images stored?"
 
 - **Local assets:** `src/assets/` — for logos, team photos, and static images
-- **Uploaded images:** `backend/media/properties/` — for property and gallery images uploaded via Django Admin
+- **Uploaded images:** Firebase Storage / pasted image URLs managed from the admin dashboard (see [FIREBASE.md](./FIREBASE.md))
 
 ---
 
