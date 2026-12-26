@@ -14,6 +14,13 @@ import { submitContactMessage } from "@/lib/messages";
 import { canonical, DEFAULT_OG_IMAGE, organizationJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): { service?: string } => {
+    const service =
+      typeof search.service === "string" && search.service.trim()
+        ? search.service.trim()
+        : undefined;
+    return service ? { service } : {};
+  },
   head: () => ({
     meta: [
       { title: "Contact Malanga 1 | Real Estate Across Ghana" },
@@ -79,6 +86,7 @@ const info = [
 ];
 
 function ContactPage() {
+  const { service: requestedService } = Route.useSearch();
   const [sent, setSent] = useState(false);
 
   return (
@@ -167,6 +175,13 @@ function ContactPage() {
                   }}
                   className="space-y-6"
                 >
+                  {requestedService && (
+                    <div className="rounded-2xl border border-clay/20 bg-clay/10 px-5 py-4 text-sm">
+                      You're enquiring about{" "}
+                      <strong className="text-clay">{requestedService}</strong>. Fill in your
+                      details below and our team will get back to you.
+                    </div>
+                  )}
                   <div className="grid gap-6 md:grid-cols-2">
                     <div>
                       <label htmlFor="name" className="mb-2 block text-sm font-semibold">
@@ -201,6 +216,7 @@ function ContactPage() {
                     <select
                       id="interest"
                       name="interest"
+                      defaultValue={requestedService || undefined}
                       className="w-full rounded-2xl border border-input bg-card px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-ring"
                     >
                       <option>Buying a plot of land</option>
@@ -231,6 +247,11 @@ function ContactPage() {
                       name="message"
                       rows={5}
                       required
+                      defaultValue={
+                        requestedService
+                          ? `Hello, I'd like to request ${requestedService}.`
+                          : undefined
+                      }
                       placeholder="Tell us about your budget, preferred location, and timeline..."
                       className="w-full resize-none rounded-2xl border border-input bg-card px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-ring"
                     />

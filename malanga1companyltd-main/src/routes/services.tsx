@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Reveal } from "@/components/Reveal";
 import { Lightbox, type LightboxItem } from "@/components/Lightbox";
-import { Truck, CheckCircle2, ArrowUpRight, Expand, Images } from "lucide-react";
+import { Truck, CheckCircle2, ArrowUpRight, Expand, Images, MessageCircle } from "lucide-react";
 import { INTEGRATED_SERVICES, fetchServiceProfiles, type ServiceProfileMap } from "@/data/services";
+import { whatsappUrl } from "@/lib/contact";
 import * as seo from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
@@ -142,6 +143,10 @@ function ServicesPage() {
             const images = serviceImages(profile);
             const cover = images[0];
             const description = profile?.description?.trim() || service.text;
+            const highlights =
+              profile?.highlights && profile.highlights.length > 0
+                ? profile.highlights
+                : service.includes;
             return (
               <Reveal key={service.slug} delay={i * 0.06}>
                 <article className="glass-panel group flex h-full flex-col rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-clay/5 sm:p-8">
@@ -179,6 +184,14 @@ function ServicesPage() {
                   )}
                   <h3 className="mb-3 text-xl font-bold">{service.title}</h3>
                   <p className="text-sm leading-relaxed opacity-70">{description}</p>
+                  <ul className="mt-5 space-y-2">
+                    {highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-sm leading-relaxed opacity-75">
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-clay" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                   {images.length > 1 && (
                     <div className="mt-5 flex flex-wrap gap-2">
                       {images.slice(1, 4).map((src, idx) => (
@@ -201,6 +214,24 @@ function ServicesPage() {
                       ))}
                     </div>
                   )}
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+                    <Link
+                      to="/contact"
+                      search={{ service: service.title }}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-clay px-4 py-2.5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+                    >
+                      Request this service <ArrowUpRight className="size-4" />
+                    </Link>
+                    <a
+                      href={whatsappUrl(`Hello Malanga 1, I'd like to enquire about ${service.title}.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Ask about ${service.title} on WhatsApp`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-earth/10 px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-clay/5"
+                    >
+                      <MessageCircle className="size-4 text-[#25D366]" /> WhatsApp
+                    </a>
+                  </div>
                 </article>
               </Reveal>
             );
